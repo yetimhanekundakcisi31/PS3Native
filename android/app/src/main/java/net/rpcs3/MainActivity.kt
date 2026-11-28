@@ -6,6 +6,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import net.rpcs3.ui.debug.applyDefaultLogLevels
 import net.rpcs3.ui.navigation.AppNavHost
+import net.rpcs3.nebula3.Nebula3Screen
+import net.rpcs3.nebula3.Nebula3State
+import net.rpcs3.nebula3.Nebula3Web
 import net.rpcs3.framegen.FrameGen
 import net.rpcs3.utils.PatchUpdater
 import net.rpcs3.utils.installBundledAssets
@@ -111,13 +115,26 @@ class MainActivity : ComponentActivity() {
             KeepScreenOn(active = firmwareInstalling)
 
             RPCS3Theme {
-                if (RPCS3.initialized.value) {
+                if (Nebula3State.showNebula.value) {
+                    // Nebula3 arayüzü açılışta hemen görünür; çekirdek arka planda hazırlanır.
+                    Nebula3Screen()
+                } else if (RPCS3.initialized.value) {
                     AppNavHost()
                 } else {
                     StartupScreen()
                 }
             }
         }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!Nebula3State.showNebula.value) {
+                    Nebula3State.showNebula.value = true
+                } else {
+                    finish()
+                }
+            }
+        })
 
         RPCS3.rootDirectory = applicationContext.getExternalFilesDir(null).toString()
         if (!RPCS3.rootDirectory.endsWith("/")) {
@@ -223,5 +240,6 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
         unregisterUsbEventListener?.invoke()
         unregisterUsbEventListener = null
+        Nebula3Web.release()
     }
 }
