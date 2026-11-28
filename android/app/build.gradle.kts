@@ -12,7 +12,7 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "com.ps3native.standard"
+        applicationId = "com.nebula3.ps3"
         minSdk = 31
         targetSdk = 35
         versionCode = 1
@@ -80,19 +80,7 @@ android {
     productFlavors {
         create("standard") {
             dimension = "branding"
-            applicationId = "com.ps3native.standard"
-        }
-        create("antutu") {
-            dimension = "branding"
-            applicationId = "com.antutu.ABenchMark"
-        }
-        create("ludashi") {
-            dimension = "branding"
-            applicationId = "com.ludashi.benchmark"
-        }
-        create("pubg") {
-            dimension = "branding"
-            applicationId = "com.tencent.ig"
+            applicationId = "com.nebula3.ps3"
         }
     }
 
@@ -155,10 +143,11 @@ android {
     }
 }
 
-base.archivesName = "ps3native"
+base.archivesName = "nebula3"
 
 dependencies {
     implementation(libs.androidx.navigation.compose)
+    implementation("androidx.webkit:webkit:1.12.1") // Nebula3 WebView (WebViewAssetLoader)
     implementation(libs.androidx.ui.tooling.preview.android)
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
